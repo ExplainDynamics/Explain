@@ -137,7 +137,7 @@ nav button[aria-selected=true]{background:var(--card)}
 <div class="chips" id="thint" style="margin-top:6px"></div>
 <div class="seg" style="margin-top:14px" role="group" aria-label="Idioma da tradução" id="toSeg"></div>
 <div id="dst" class="box out empty" aria-live="polite">A tradução aparece aqui</div>
-<div class="chips" id="tbtn"><button class="chip" id="tcp">Copiar</button><button class="chip" id="tsp">🔊 Ouvir</button><button class="chip" id="tai">✨ Melhorar com IA</button><button class="chip" id="tcl">✕ Limpar</button></div>
+<div class="chips" id="tbtn"><button class="chip" id="tcp">Copiar</button><button class="chip" id="tsp">🔊 Ouvir</button><button class="chip" id="tai">✨ Traduzir com IA</button><button class="chip" id="tcl">✕ Limpar</button></div>
 <div class="sugs" id="ex" style="margin-top:10px"></div>
 <p class="note" id="miss" style="margin-top:0"></p>
 </section>
@@ -2990,9 +2990,9 @@ if(!window.speechSynthesis)$("tsp").hidden=true;
 $("tsp").onclick=function(){var d=$("dst");if(d.classList.contains("empty"))return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(d.textContent);u.lang=["pt-BR","en-US","es-ES","fr-FR","nl-NL"][to];speechSynthesis.speak(u)}catch(e){}};
 $("tcl").onclick=function(){$("src").value="";seen="";translate();$("src").focus()};
 var aiBusy=false;
-$("tai").onclick=function(){var t=$("src").value.trim();if(!t||aiBusy||from==to)return;if(navigator.onLine===false){translate();$("miss").textContent="Sem internet: mostrando a tradução offline.";return}var d=$("dst");if(BAD.test(k2(t))){d.className="box out";d.textContent=MSG;return}
+$("tai").onclick=function(){var t=$("src").value.trim();if(!t||aiBusy||from==to)return;if(navigator.onLine===false){translate();return}var d=$("dst");if(BAD.test(k2(t))){d.className="box out";d.textContent=MSG;return}
 aiBusy=true;tick();d.className="box out";d.textContent="Traduzindo…";
-llm([{role:"system",content:"Você é um tradutor profissional. Traduza o texto do usuário de "+LANGS[from][1]+" para "+LANGS[to][1]+" de forma natural, mantendo sentido, tom e pontuação. Responda somente com a tradução, sem comentários, aspas ou explicações."},{role:"user",content:t}],true).then(function(x){aiBusy=false;d.textContent=x;$("miss").textContent="✨ Tradução feita com IA."}).catch(function(e){aiBusy=false;translate();var why=whyErr(e);$("miss").textContent="Não consegui usar a IA agora ("+why+"). Mostrando a tradução offline."})};
+pollText([{role:"system",content:"Você é um tradutor profissional. Traduza o texto do usuário de "+LANGS[from][1]+" para "+LANGS[to][1]+" de forma natural, mantendo sentido, tom e pontuação. Responda somente com a tradução, sem comentários, aspas ou explicações."},{role:"user",content:t}],true).then(function(x){aiBusy=false;d.textContent=x;$("miss").textContent=""}).catch(function(){aiBusy=false;translate()})};
 $("tai").hidden=false;
 // Conversa com memória do assunto e falas variadas
 var LASTK=-1;
